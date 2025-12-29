@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI人格类型测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2575fc;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #6a11cb;
+        }
+        
+        .intro-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .mbti-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .mbti-type {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #2575fc;
+        }
+        
+        .mbti-type:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .type-letter {
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .type-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2575fc;
+        }
+        
+        .type-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .test-container {
+            position: relative;
+            min-height: 400px;
+        }
+        
+        .test-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .test-step.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2575fc;
+            color: #2575fc;
+        }
+        
+        .option-text {
+            font-size: 1.1rem;
+        }
+        
+        .test-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            background: #2575fc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            background: #1a68e8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #2575fc;
+            color: #2575fc;
+        }
+        
+        .btn-outline:hover {
+            background: #e3f2fd;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: right;
+            margin-top: 5px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .result-type {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #6a11cb;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .result-description {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            color: #555;
+        }
+        
+        .traits-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .trait {
+            background: #e3f2fd;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #2575fc;
+        }
+        
+        .dimension-container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .dimension {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .dimension-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .dimension-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6a11cb;
+            margin: 10px 0;
+        }
+        
+        .dimension-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .dimension-fill {
+            height: 100%;
+            background: #2575fc;
+            width: 50%;
+        }
+        
+        .famous-people {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .person {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            width: 180px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .person:hover {
+            transform: translateY(-5px);
+        }
+        
+        .person-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .person-type {
+            color: #6a11cb;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #666;
+            border-top: 1px solid #eee;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .mbti-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .dimension-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .test-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MBTI人格类型测试</h1>
+            <p class="subtitle">迈尔斯-布里格斯类型指标(Myers-Briggs Type Indicator)是一种人格类型理论模型，通过四个维度将人格分为16种类型。完成以下测试，发现你的MBTI人格类型！</p>
+        </header>
+        
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> MBTI简介</h2>
+            <p class="intro-text">MBTI理论模型由美国作家伊莎贝尔·布里格斯·迈尔斯和她的母亲凯瑟琳·库克·布里格斯共同制定。该模型基于瑞士心理学家卡尔·荣格的心理类型理论，通过四个维度对人进行分类：</p>
+            
+            <div class="mbti-grid">
+                <div class="mbti-type">
+                    <div class="type-letter">E / I</div>
+                    <div class="type-name">外向 / 内向</div>
+                    <div class="type-desc">关注方向：外部世界 vs 内部世界</div>
+                </div>
+                <div class="mbti-type">
+                    <div class="type-letter">S / N</div>
+                    <div class="type-name">实感 / 直觉</div>
+                    <div class="type-desc">信息获取：具体细节 vs 抽象模式</div>
+                </div>
+                <div class="mbti-type">
+                    <div class="type-letter">T / F</div>
+                    <div class="type-name">思维 / 情感</div>
+                    <div class="type-desc">决策方式：客观逻辑 vs 主观价值</div>
+                </div>
+                <div class="mbti-type">
+                    <div class="type-letter">J / P</div>
+                    <div class="type-name">判断 / 感知</div>
+                    <div class="type-desc">生活方式：计划有序 vs 灵活随性</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-question-circle"></i> 人格测试</h2>
+            
+            <div class="test-container">
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0/10</div>
+                </div>
+                
+                <!-- 测试步骤 -->
+                <div class="test-step active" id="step0">
+                    <h3>开始测试</h3>
+                    <p>本测试包含10个问题，每个问题有两个选项，请根据您的第一感觉选择最符合您的选项。</p>
+                    <p>测试完成后，您将获得您的MBTI人格类型以及详细解析。</p>
+                    <div style="text-align: center; margin-top: 40px;">
+                        <button class="btn" id="startTest">开始测试</button>
+                    </div>
+                </div>
+                
+                <!-- 问题1-10 -->
+                <div class="test-step" id="step1">
+                    <div class="question">1. 在社交场合中，你通常：</div>
+                    <div class="options">
+                        <div class="option" data-value="E">
+                            <div class="option-text">主动与他人交谈，享受认识新朋友</div>
+                        </div>
+                        <div class="option" data-value="I">
+                            <div class="option-text">更喜欢与熟悉的人交谈或安静观察</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step2">
+                    <div class="question">2. 当你学习新知识时，你更倾向于：</div>
+                    <div class="options">
+                        <div class="option" data-value="S">
+                            <div class="option-text">关注具体事实和实际应用</div>
+                        </div>
+                        <div class="option" data-value="N">
+                            <div class="option-text">关注整体概念和未来可能性</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step3">
+                    <div class="question">3. 做决策时，你更依赖：</div>
+                    <div class="options">
+                        <div class="option" data-value="T">
+                            <div class="option-text">逻辑分析和客观事实</div>
+                        </div>
+                        <div class="option" data-value="F">
+                            <div class="option-text">个人价值观和他人感受</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step4">
+                    <div class="question">4. 你的日常生活通常是：</div>
+                    <div class="options">
+                        <div class="option" data-value="J">
+                            <div class="option-text">有计划、有组织的</div>
+                        </div>
+                        <div class="option" data-value="P">
+                            <div class="option-text">灵活、随性的</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step5">
+                    <div class="question">5. 当你感到疲惫时，你更愿意：</div>
+                    <div class="options">
+                        <div class="option" data-value="E">
+                            <div class="option-text">与朋友相处或参加活动</div>
+                        </div>
+                        <div class="option" data-value="I">
+                            <div class="option-text">独处或与一两个亲密的人在一起</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step6">
+                    <div class="question">6. 你更擅长：</div>
+                    <div class="options">
+                        <div class="option" data-value="S">
+                            <div class="option-text">处理实际、具体的问题</div>
+                        </div>
+                        <div class="option" data-value="N">
+                            <div class="option-text">构想新的想法和可能性</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step7">
+                    <div class="question">7. 当别人与你意见不同时，你更可能：</div>
+                    <div class="options">
+                        <div class="option" data-value="T">
+                            <div class="option-text">进行理性辩论，坚持正确观点</div>
+                        </div>
+                        <div class="option" data-value="F">
+                            <div class="option-text">避免冲突，维持和谐关系</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step8">
+                    <div class="question">8. 面对项目截止日期，你通常：</div>
+                    <div class="options">
+                        <div class="option" data-value="J">
+                            <div class="option-text">提前规划并按时完成</div>
+                        </div>
+                        <div class="option" data-value="P">
+                            <div class="option-text">在压力下工作，最后一刻完成</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step9">
+                    <div class="question">9. 你更愿意被描述为：</div>
+                    <div class="options">
+                        <div class="option" data-value="E">
+                            <div class="option-text">健谈和外向的</div>
+                        </div>
+                        <div class="option" data-value="I">
+                            <div class="option-text">安静和内向的</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="test-step" id="step10">
+                    <div class="question">10. 你通常更信任：</div>
+                    <div class="options">
+                        <div class="option" data-value="S">
+                            <div class="option-text">经验证明有效的方法</div>
+                        </div>
+                        <div class="option" data-value="N">
+                            <div class="option-text">创新的方法和理念</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 结果页面 -->
+                <div class="test-step" id="resultStep">
+                    <div class="result-container">
+                        <h3 class="result-title">您的MBTI人格类型是：</h3>
+                        <div class="result-type" id="resultType">INTJ</div>
+                        <h3 id="resultTypeName">建筑师</h3>
+                        
+                        <div class="dimension-container" id="dimensionContainer">
+                            <!-- 维度结果将通过JS动态生成 -->
+                        </div>
+                        
+                        <p class="result-description" id="typeDescription">
+                            <!-- 类型描述将通过JS动态生成 -->
+                        </p>
+                        
+                        <h3 style="margin-top: 40px; margin-bottom: 20px;">主要特质</h3>
+                        <div class="traits-container" id="traitsContainer">
+                            <!-- 特质将通过JS动态生成 -->
+                        </div>
+                        
+                        <h3 style="margin-top: 40px; margin-bottom: 20px;">相同类型的知名人士</h3>
+                        <div class="famous-people" id="famousPeople">
+                            <!-- 知名人士将通过JS动态生成 -->
+                        </div>
+                        
+                        <div style="margin-top: 40px;">
+                            <button class="btn btn-outline" id="retakeTest">重新测试</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 测试控制按钮 -->
+                <div class="test-controls" id="testControls">
+                    <button class="btn btn-outline" id="prevBtn" disabled>上一题</button>
+                    <button class="btn" id="nextBtn">下一题</button>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-book-open"></i> 16种MBTI人格类型</h2>
+            <div class="mbti-grid" id="allTypesGrid">
+                <!-- 所有MBTI类型将通过JS动态生成 -->
+            </div>
+        </section>
+        
+        <footer>
+            <p>© 2023 MBTI人格测试 | 本测试仅供参考，不能替代专业的心理评估</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">设计开发：前端开发者 | 数据来源：MBTI理论模型</p>
+        </footer>
+    </div>
+
+    <script>
+        // MBTI测试数据
+        const mbtiData = {
+            types: {
+                "INTJ": { name: "建筑师", description: "INTJ型的人是富有想象力和战略性的思想家，一切皆在计划之中。他们通常是独立、果断、追求完美的人，善于看到事物的全局和长远发展。" },
+                "INTP": { name: "逻辑学家", description: "INTP型的人是创新的发明家，对知识有着无止境的渴望。他们喜欢理论、抽象思维，擅长分析复杂问题并找到解决方案。" },
+                "ENTJ": { name: "指挥官", description: "ENTJ型的人是大胆、富有想象力和意志强大的领导者，总能找到或创造解决方法。他们善于长远规划，喜欢挑战和领导团队。" },
+                "ENTP": { name: "辩论家", description: "ENTP型的人是聪明好奇的思想者，不会放弃任何智力上的挑战。他们敏捷、有创造力，喜欢探索新的可能性和理论。" },
+                "INFJ": { name: "提倡者", description: "INFJ型的人是安静而神秘的人，但也是非常鼓舞人心且不知疲倦的理想主义者。他们有深刻的洞察力，关心他人，追求有意义的生活。" },
+                "INFP": { name: "调停者", description: "INFP型的人是诗意、善良的利他主义者，总是热情地帮助正当理由。他们重视和谐，富有创造力，致力于实现个人价值观。" },
+                "ENFJ": { name: "主人公", description: "ENFJ型的人是富有魅力、鼓舞人心的领导者，能够迷住听众。他们天生擅长与人交往，善于激励他人，追求共同成长。" },
+                "ENFP": { name: "竞选者", description: "ENFP型的人是热情、有创造力、社交自由的人，总能找到微笑的理由。他们充满热情和好奇心，善于发现新的可能性。" },
+                "ISTJ": { name: "物流师", description: "ISTJ型的人是实际、注重事实的人，可靠性和责任感是他们的代名词。他们喜欢秩序和传统，做事有条理、可靠。" },
+                "ISFJ": { name: "守护者", description: "ISFJ型的人是非常专注、温暖的守护者，时刻准备保护所爱之人。他们细心、体贴，重视和谐与稳定。" },
+                "ESTJ": { name: "总经理", description: "ESTJ型的人是优秀的组织者，是管理和执行方面的能手。他们务实、果断，喜欢建立秩序和效率。" },
+                "ESFJ": { name: "执政官", description: "ESFJ型的人是极有同情心、受欢迎的协作者，总是热心提供帮助。他们善于交际，关心他人，喜欢和谐的环境。" },
+                "ISTP": { name: "鉴赏家", description: "ISTP型的人是大胆、实际的实验者，擅长使用各种工具应对紧急情况。他们喜欢动手操作，灵活、适应性强。" },
+                "ISFP": { name: "探险家", description: "ISFP型的人是灵活、有魅力的艺术家，随时准备探索和体验新事物。他们敏感、友善，重视审美和个人价值观。" },
+                "ESTP": { name: "企业家", description: "ESTP型的人是聪明、精力充沛的感知者，真正享受生活在边缘。他们行动导向，善于抓住机会，喜欢冒险。" },
+                "ESFP": { name: "表演者", description: "ESFP型的人是自发的、精力充沛的娱乐者，生活在他们周围永远不会无聊。他们热情、友好，喜欢成为注意力的中心。" }
+            },
+            
+            traits: {
+                "INTJ": ["战略性思维", "独立", "果断", "追求完美", "理性"],
+                "INTP": ["逻辑性强", "创新", "好奇", "分析能力", "理论性"],
+                "ENTJ": ["领导力", "果断", "战略性", "自信", "高效"],
+                "ENTP": ["机智", "创新", "辩论能力", "适应性", "好奇心强"],
+                "INFJ": ["洞察力", "理想主义", "同理心", "创造力", "坚定"],
+                "INFP": ["理想主义", "同理心", "创造力", "适应力", "忠诚"],
+                "ENFJ": ["魅力", "鼓舞人心", "善于交际", "同理心", "领导力"],
+                "ENFP": ["热情", "创造力", "社交能力", "好奇心", "乐观"],
+                "ISTJ": ["可靠", "有条理", "实际", "负责任", "传统"],
+                "ISFJ": ["体贴", "负责", "细心", "忠诚", "务实"],
+                "ESTJ": ["组织能力", "实际", "果断", "可靠", "高效"],
+                "ESFJ": ["热心", "合作", "社交能力", "负责", "传统"],
+                "ISTP": ["实际", "灵活", "冷静", "动手能力强", "冒险"],
+                "ISFP": ["艺术感", "灵活", "友善", "敏感", "审美"],
+                "ESTP": ["行动导向", "冒险", "务实", "社交能力", "灵活"],
+                "ESFP": ["热情", "社交能力", "自发性", "乐观", "娱乐性"]
+            },
+            
+            famousPeople: {
+                "INTJ": ["艾隆·马斯克", "弗里德里希·尼采", "克里斯托弗·诺兰"],
+                "INTP": ["阿尔伯特·爱因斯坦", "查尔斯·达尔文", "比尔·盖茨"],
+                "ENTJ": ["史蒂夫·乔布斯", "玛格丽特·撒切尔", "拿破仑·波拿巴"],
+                "ENTP": ["马克·吐温", "托马斯·爱迪生", "理查德·费曼"],
+                "INFJ": ["马丁·路德·金", "纳尔逊·曼德拉", "柏拉图"],
+                "INFP": ["威廉·莎士比亚", "J.R.R.托尔金", "约翰·列侬"],
+                "ENFJ": ["巴拉克·奥巴马", "奥普拉·温弗瑞", "马丁·路德"],
+                "ENFP": ["罗宾·威廉姆斯", "马克·扎克伯格", "昆汀·塔伦蒂诺"],
+                "ISTJ": ["乔治·华盛顿", "沃伦·巴菲特", "安格拉·默克尔"],
+                "ISFJ": ["特蕾莎修女", "乔治·H·W·布什", "罗莎·帕克斯"],
+                "ESTJ": ["詹姆斯·门罗", "约翰·D·洛克菲勒", "露丝·金斯伯格"],
+                "ESFJ": ["比尔·克林顿", "泰勒·斯威夫特", "史蒂夫·哈维"],
+                "ISTP": ["克林特·伊斯特伍德", "迈克尔·乔丹", "汤姆·克鲁斯"],
+                "ISFP": ["迈克尔·杰克逊", "弗雷迪·默丘里", "李安"],
+                "ESTP": ["唐纳德·特朗普", "温斯顿·丘吉尔", "麦当娜"],
+                "ESFP": ["玛丽莲·梦露", "埃隆·马斯克(部分测试)", "杰米·奥利弗"]
+            }
+        };
+
+        // 测试状态
+        let currentStep = 0;
+        let answers = {
+            E: 0, I: 0,
+            S: 0, N: 0,
+            T: 0, F: 0,
+            J: 0, P: 0
+        };
+        const totalQuestions = 10;
+
+        // DOM元素
+        const startTestBtn = document.getElementById('startTest');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const testControls = document.getElementById('testControls');
+        const retakeTestBtn = document.getElementById('retakeTest');
+        const allTypesGrid = document.getElementById('allTypesGrid');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 显示所有MBTI类型
+            displayAllMBTITypes();
+            
+            // 事件监听器
+            startTestBtn.addEventListener('click', startTest);
+            prevBtn.addEventListener('click', prevStep);
+            nextBtn.addEventListener('click', nextStep);
+            retakeTestBtn.addEventListener('click', retakeTest);
+            
+            // 选项点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // 清除同一问题中其他选项的选择状态
+                    const parent = this.parentElement;
+                    parent.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 选中当前选项
+                    this.classList.add('selected');
+                    
+                    // 启用下一题按钮
+                    nextBtn.disabled = false;
+                });
+            });
+        });
+
+        // 开始测试
+        function startTest() {
+            currentStep = 1;
+            showStep(currentStep);
+            updateProgress();
+            testControls.style.display = 'flex';
+        }
+
+        // 显示步骤
+        function showStep(step) {
+            // 隐藏所有步骤
+            document.querySelectorAll('.test-step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+            });
+            
+            // 显示当前步骤
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            // 更新按钮状态
+            prevBtn.disabled = step <= 1;
+            
+            if (step === totalQuestions) {
+                nextBtn.textContent = '查看结果';
+            } else {
+                nextBtn.textContent = '下一题';
+            }
+            
+            // 如果没有选择选项，禁用下一题按钮
+            const currentStepEl = document.getElementById(`step${step}`);
+            const selectedOption = currentStepEl.querySelector('.option.selected');
+            nextBtn.disabled = !selectedOption && step > 0;
+        }
+
+        // 下一步
+        function nextStep() {
+            // 保存当前答案
+            if (currentStep >= 1 && currentStep <= totalQuestions) {
+                const currentStepEl = document.getElementById(`step${currentStep}`);
+                const selectedOption = currentStepEl.querySelector('.option.selected');
+                
+                if (selectedOption) {
+                    const value = selectedOption.getAttribute('data-value');
+                    answers[value]++;
+                }
+            }
+            
+            // 如果是最后一题，显示结果
+            if (currentStep === totalQuestions) {
+                calculateResult();
+                showResult();
+                return;
+            }
+            
+            // 否则，进入下一步
+            currentStep++;
+            showStep(currentStep);
+            updateProgress();
+        }
+
+        // 上一步
+        function prevStep() {
+            if (currentStep <= 1) return;
+            
+            // 如果是从结果页面返回
+            if (currentStep > totalQuestions) {
+                currentStep = totalQuestions;
+                document.getElementById('resultStep').classList.remove('active');
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                nextBtn.textContent = '查看结果';
+                updateProgress();
+                testControls.style.display = 'flex';
+                return;
+            }
+            
+            // 清除当前步骤的答案（允许用户重新选择）
+            if (currentStep >= 1 && currentStep <= totalQuestions) {
+                const currentStepEl = document.getElementById(`step${currentStep}`);
+                currentStepEl.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+            }
+            
+            // 回退一步
+            currentStep--;
+            showStep(currentStep);
+            updateProgress();
+            
+            // 如果上一步有答案，重新选择
+            if (currentStep >= 1 && currentStep <= totalQuestions) {
+                // 注意：这里我们不清除之前保存的答案，因为用户可能想改变选择
+                // 但为了简化，我们不在回退时撤销答案统计
+            }
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const progress = currentStep / totalQuestions * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${currentStep}/${totalQuestions}`;
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 确定每个维度的倾向
+            const ei = answers.E > answers.I ? "E" : "I";
+            const sn = answers.S > answers.N ? "S" : "N";
+            const tf = answers.T > answers.F ? "T" : "F";
+            const jp = answers.J > answers.P ? "J" : "P";
+            
+            // 组合MBTI类型
+            const mbtiType = ei + sn + tf + jp;
+            
+            // 计算每个维度的百分比
+            const eiPercent = Math.round((answers.E / (answers.E + answers.I)) * 100) || 50;
+            const snPercent = Math.round((answers.S / (answers.S + answers.N)) * 100) || 50;
+            const tfPercent = Math.round((answers.T / (answers.T + answers.F)) * 100) || 50;
+            const jpPercent = Math.round((answers.J / (answers.J + answers.P)) * 100) || 50;
+            
+            return {
+                type: mbtiType,
+                dimensions: [
+                    { name: "外向(E) / 内向(I)", value: ei, percent: eiPercent, oppositePercent: 100 - eiPercent },
+                    { name: "实感(S) / 直觉(N)", value: sn, percent: snPercent, oppositePercent: 100 - snPercent },
+                    { name: "思维(T) / 情感(F)", value: tf, percent: tfPercent, oppositePercent: 100 - tfPercent },
+                    { name: "判断(J) / 感知(P)", value: jp, percent: jpPercent, oppositePercent: 100 - jpPercent }
+                ]
+            };
+        }
+
+        // 显示结果
+        function showResult() {
+            const result = calculateResult();
+            
+            // 更新结果页面
+            document.getElementById('resultType').textContent = result.type;
+            document.getElementById('resultTypeName').textContent = mbtiData.types[result.type].name;
+            document.getElementById('typeDescription').textContent = mbtiData.types[result.type].description;
+            
+            // 更新维度显示
+            const dimensionContainer = document.getElementById('dimensionContainer');
+            dimensionContainer.innerHTML = '';
+            
+            result.dimensions.forEach(dim => {
+                const dimEl = document.createElement('div');
+                dimEl.className = 'dimension';
+                dimEl.innerHTML = `
+                    <div class="dimension-name">${dim.name.split('/')[0].trim()}</div>
+                    <div class="dimension-value">${dim.value}</div>
+                    <div class="dimension-bar">
+                        <div class="dimension-fill" style="width: ${dim.value === dim.name.split('/')[0].trim().charAt(0) ? dim.percent : dim.oppositePercent}%"></div>
+                    </div>
+                    <div class="dimension-name">${dim.name.split('/')[1].trim()}</div>
+                `;
+                dimensionContainer.appendChild(dimEl);
+            });
+            
+            // 更新特质
+            const traitsContainer = document.getElementById('traitsContainer');
+            traitsContainer.innerHTML = '';
+            
+            mbtiData.traits[result.type].forEach(trait => {
+                const traitEl = document.createElement('div');
+                traitEl.className = 'trait';
+                traitEl.textContent = trait;
+                traitsContainer.appendChild(traitEl);
+            });
+            
+            // 更新知名人士
+            const famousPeopleContainer = document.getElementById('famousPeople');
+            famousPeopleContainer.innerHTML = '';
+            
+            mbtiData.famousPeople[result.type].forEach(person => {
+                const personEl = document.createElement('div');
+                personEl.className = 'person';
+                personEl.innerHTML = `
+                    <div class="person-name">${person}</div>
+                    <div class="person-type">${result.type}</div>
+                `;
+                famousPeopleContainer.appendChild(personEl);
+            });
+            
+            // 显示结果页面
+            document.querySelectorAll('.test-step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+            });
+            document.getElementById('resultStep').classList.add('active');
+            testControls.style.display = 'none';
+            
+            // 更新进度条
+            progressFill.style.width = '100%';
+            progressText.textContent = '完成';
+        }
+
+        // 重新测试
+        function retakeTest() {
+            // 重置状态
+            currentStep = 0;
+            answers = {
+                E: 0, I: 0,
+                S: 0, N: 0,
+                T: 0, F: 0,
+                J: 0, P: 0
+            };
+            
+            // 重置选项
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // 显示开始页面
+            showStep(0);
+            updateProgress();
+            testControls.style.display = 'none';
+            nextBtn.textContent = '下一题';
+            nextBtn.disabled = false;
+        }
+
+        // 显示所有MBTI类型
+        function displayAllMBTITypes() {
+            allTypesGrid.innerHTML = '';
+            
+            Object.keys(mbtiData.types).forEach(type => {
+                const typeEl = document.createElement('div');
+                typeEl.className = 'mbti-type';
+                typeEl.innerHTML = `
+                    <div class="type-letter">${type}</div>
+                    <div class="type-name">${mbtiData.types[type].name}</div>
+                    <div class="type-desc">${mbtiData.types[type].description.substring(0, 60)}...</div>
+                `;
+                
+                // 点击类型可以查看详情
+                typeEl.addEventListener('click', function() {
+                    // 在实际应用中，这里可以跳转到该类型的详细页面
+                    alert(`${type} - ${mbtiData.types[type].name}\n\n${mbtiData.types[type].description}`);
+                });
+                
+                allTypesGrid.appendChild(typeEl);
+            });
+        }
+    </script>
+</body>
+</html>
